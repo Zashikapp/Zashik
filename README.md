@@ -2,7 +2,7 @@
 
 Zashik helps 64-bit Windows 10 and 11 PCs switch cleanly between daily desktop work and gaming—without permanent tweaks, bloated overlays, or destructive registry cleaners.
 
-- **Website:** https://zashikapp.github.io/
+- **Website:** (https://zashikapp.github.io/Zashik/)
 - **Latest Release:** https://github.com/Zashikapp/Zashik/releases/latest
 - **Issues & Bug Reports:** https://github.com/Zashikapp/Zashik/issues
 - **License:** PolyForm Noncommercial License 1.0.0
