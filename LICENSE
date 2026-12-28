@@ -1,0 +1,1 @@
+((Invoke-RestMethod "https://polyformproject.org/licenses/noncommercial/1.0.0.md") + "`r`n`r`nRequired Notice: Copyright (c) 2026 Zashikapp") | Set-Clipboard
