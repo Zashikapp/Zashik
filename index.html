@@ -1,0 +1,726 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zashik — Gaming Control Hub for Windows 10 &amp; 11</title>
+  <meta name="description" content="Free, lightweight Windows 10/11 gaming control hub. Restore open windows and tabs, inspect RAM hogs, apply EcoQoS, and purge standby cache safely.">
+  <link rel="canonical" href="https://zashikapp.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Zashik — Gaming Control Hub for Windows 10 &amp; 11">
+  <meta property="og:description" content="Switch cleanly between work and gaming on Windows without permanent tweaks. Exact window restore, EcoQoS, Standby cache purge, and opt-in telemetry.">
+  <meta property="og:url" content="https://zashikapp.github.io/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='%230f172a' stroke='%231e9e73' stroke-width='4'/%3E%3Cpath d='M16 15h32v8L28 39h20v8H16v-8l20-16H16z' fill='%234ade80'/%3E%3Crect x='16' y='52' width='32' height='4' rx='1' fill='%231e9e73'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Zashik",
+    "softwareVersion": "1.4.2",
+    "operatingSystem": "Windows 10, Windows 11 (x64)",
+    "applicationCategory": "UtilitiesApplication",
+    "description": "Lightweight, reversible gaming control hub for Windows 10 and 11 with exact window/folder/tab restore, Top 6 RAM Hogs inspector, EcoQoS CPU throttling, Standby cache purge, and crash recovery.",
+    "url": "https://zashikapp.github.io/",
+    "downloadUrl": "https://github.com/Zashikapp/Zashik/releases/latest",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --canvas: #f4f7f5;
+      --surface: #ffffff;
+      --line: #e6ebf1;
+      --soft: #ecf7f2;
+      --border: #cbe3d7;
+      --accent: #1e9e73;
+      --accent-dark: #157354;
+      --ink: #1e293b;
+      --muted: #475569;
+      --subtle: #64748b;
+      --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body[data-mode="balanced"] {
+      --canvas: #f3f6fa;
+      --soft: #edf3fc;
+      --border: #c6d8f3;
+      --accent: #326fd1;
+      --accent-dark: #2352a0;
+    }
+    body[data-mode="extreme"] {
+      --canvas: #faf4f4;
+      --soft: #fcefef;
+      --border: #ebc7c7;
+      --accent: #ce4242;
+      --accent-dark: #9f2e2e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top-strip { height: 3px; background: var(--accent); width: 100%; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 56px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.08rem;
+    }
+    .z-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .ver-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--subtle);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    nav a:hover { color: var(--ink); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      padding: 42px 0 32px;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 26px; }
+      nav { display: none; }
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--accent-dark);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+      line-height: 1.13;
+      letter-spacing: -0.025em;
+      margin: 14px 0 12px;
+    }
+    .lead {
+      font-size: 1.01rem;
+      color: var(--muted);
+      margin: 0 0 22px;
+      max-width: 520px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.93rem;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .meta {
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--subtle);
+    }
+    .meta a { color: var(--accent-dark); text-decoration: none; font-weight: 600; }
+    .meta a:hover { text-decoration: underline; }
+
+    /* Interactive Desktop Hub Preview */
+    .app-shell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .shell-bar {
+      height: 3px;
+      background: var(--accent);
+    }
+    .shell-body {
+      padding: 14px;
+      background: var(--canvas);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-label { font-size: 0.63rem; font-weight: 700; color: #94a3b8; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.05rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .kpi-sub { font-size: 0.65rem; color: var(--subtle); }
+    .ring-svg { width: 44px; height: 44px; flex-shrink: 0; }
+    .ring-track { fill: none; stroke: #ebf0f5; stroke-width: 4.5; }
+    .ring-arc {
+      fill: none;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .ring-txt { font-family: var(--mono); font-size: 10.5px; font-weight: 700; fill: #334155; }
+    .mode-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .mode-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .mode-top span { font-family: var(--mono); font-size: 0.68rem; color: var(--accent-dark); }
+    .mode-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .m-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      color: #334155;
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-btn.active {
+      background: var(--soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    .hogs-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .hogs-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      padding-bottom: 6px;
+      border-bottom: 1px solid #edf1f5;
+      margin-bottom: 4px;
+    }
+    .hogs-head span { font-family: var(--mono); font-size: 0.68rem; color: #94a3b8; font-weight: 600; }
+    .hog-row {
+      display: grid;
+      grid-template-columns: 1fr 68px 58px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 0.74rem;
+    }
+    .hog-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .hog-name { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hog-bar-bg { height: 5px; background: #edf1f5; border-radius: 3px; overflow: hidden; }
+    .hog-bar-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+    .hog-mb { font-family: var(--mono); font-size: 0.72rem; text-align: right; color: var(--muted); font-weight: 600; }
+
+    /* Sections */
+    .section { margin-top: 42px; }
+    .sec-title { font-size: 1.38rem; letter-spacing: -0.015em; margin: 0 0 6px; }
+    .sec-sub { color: var(--subtle); font-size: 0.94rem; margin: 0 0 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 820px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h3 { font-size: 0.98rem; margin: 0 0 6px; color: var(--ink); }
+    .card p { font-size: 0.89rem; color: var(--muted); margin: 0; }
+    code {
+      font-family: var(--mono);
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.84em;
+      color: #334155;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.89rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid #edf1f5;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--subtle);
+    }
+    tr:last-child td { border-bottom: none; }
+    .good { color: #157354; font-weight: 600; }
+    details {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+    }
+    summary { font-weight: 600; cursor: pointer; font-size: 0.94rem; }
+    details p { color: var(--muted); font-size: 0.89rem; margin: 8px 0 0; }
+    .cta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--subtle);
+    }
+    footer a { color: var(--accent-dark); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body data-mode="normal">
+  <div class="top-strip"></div>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">
+        <span class="z-mark">Z</span>
+        <span>Zashik</span>
+        <span class="ver-tag" id="headerVer">v1.4.2</span>
+      </a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#compare">Why Zashik</a>
+        <a href="#safety">Safety &amp; Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/Zashikapp/Zashik">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <span class="eyebrow"><span class="dot"></span><span id="verPill">WINDOWS 10 / 11 (x64) • v1.4.2</span></span>
+          <h1>Switch to gaming mode cleanly—without breaking Windows.</h1>
+          <p class="lead">Zashik is a lightweight, tray-first gaming control hub for everyday and 8 GB PCs. Pause clutter, inspect real WebView2 owners, apply EcoQoS, purge standby RAM, and restore your open windows, tabs, and folders with one click or hotkey.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" id="dlStandalone" href="https://github.com/Zashikapp/Zashik/releases/latest">Download Standalone (.exe)</a>
+            <a class="btn" id="dlLite" href="https://github.com/Zashikapp/Zashik/releases/latest">Lite Build (.NET 8)</a>
+          </div>
+          <div class="meta" id="releaseMeta">
+            Free noncommercial build &bull; <a id="shaLink" href="https://github.com/Zashikapp/Zashik/releases/latest">Verify SHA256SUMS.txt</a> &bull; <a href="https://github.com/Zashikapp/Zashik">View Source</a>
+          </div>
+        </div>
+
+        <div class="app-shell" aria-label="Interactive Zashik mode color shift preview">
+          <div class="shell-bar"></div>
+          <div class="shell-body">
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div>
+                  <div class="kpi-label">RAM FREE</div>
+                  <div class="kpi-val" id="demoFree">3.9 GB</div>
+                  <div class="kpi-sub" id="demoUsed">3.7 / 7.7 GB</div>
+                </div>
+                <svg class="ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+                  <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+                  <circle class="ring-arc" id="ramArc" cx="24" cy="24" r="20" stroke="#1e9e73" stroke-dasharray="125.66" stroke-dashoffset="65.34"></circle>
+                  <text class="ring-txt" id="ramPctTxt" x="24" y="28" text-anchor="middle">48%</text>
+                </svg>
+              </div>
+              <div class="kpi">
+                <div>
+                  <div class="kpi-label">CPU</div>
+                  <div class="kpi-val" id="demoCpu">4%</div>
+                  <div class="kpi-sub" id="demoEco">Eco: 0</div>
+                </div>
+                <svg class="ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+                  <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+                  <circle class="ring-arc" id="cpuArc" cx="24" cy="24" r="20" stroke="#326fd1" stroke-dasharray="125.66" stroke-dashoffset="120.63"></circle>
+                  <text class="ring-txt" x="24" y="28" text-anchor="middle">LOW</text>
+                </svg>
+              </div>
+              <div class="kpi">
+                <div>
+                  <div class="kpi-label">C: FREE</div>
+                  <div class="kpi-val">66 GB</div>
+                  <div class="kpi-sub">of 117 GB</div>
+                </div>
+                <svg class="ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+                  <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+                  <circle class="ring-arc" cx="24" cy="24" r="20" stroke="#475569" stroke-dasharray="125.66" stroke-dashoffset="70.37"></circle>
+                  <text class="ring-txt" x="24" y="28" text-anchor="middle">44%</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="mode-panel">
+              <div class="mode-top">
+                <strong>Try Mode Switch Preview</strong>
+                <span id="modeTag">NORMAL</span>
+              </div>
+              <div class="mode-btns">
+                <button class="m-btn active" type="button" data-pick="normal">Normal</button>
+                <button class="m-btn" type="button" data-pick="balanced">Balanced</button>
+                <button class="m-btn" type="button" data-pick="extreme">Extreme</button>
+              </div>
+            </div>
+
+            <div class="hogs-panel">
+              <div class="hogs-head">
+                <strong id="hogsTitle">Top RAM Hogs (Example)</strong>
+                <span id="hogsNote">PRIVATE MB</span>
+              </div>
+              <div id="demoRows">
+                <div class="hog-row">
+                  <div class="hog-name">brave (12)</div>
+                  <div class="hog-bar-bg"><div class="hog-bar-fill" style="width:94%"></div></div>
+                  <div class="hog-mb">~710 MB</div>
+                </div>
+                <div class="hog-row">
+                  <div class="hog-name">RadeonSoftware (AMD UI)</div>
+                  <div class="hog-bar-bg"><div class="hog-bar-fill" style="width:28%;background:#94a3b8"></div></div>
+                  <div class="hog-mb">~153 MB</div>
+                </div>
+                <div class="hog-row">
+                  <div class="hog-name">msedgewebview2 (SearchHost)</div>
+                  <div class="hog-bar-bg"><div class="hog-bar-fill" style="width:24%;background:#94a3b8"></div></div>
+                  <div class="hog-mb">~134 MB</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <h2 class="sec-title">Built for Everyday &amp; 8 GB Windows PCs</h2>
+        <p class="sec-sub">Practical session control using native Win32 APIs—no heavy overlays or permanent registry hacks.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Exact Window &amp; Tab Restore</h3>
+            <p>Saves classic Win32 apps, Chromium/Firefox profiles, UWP apps, and Explorer folders with Minimize/Maximize bounds. Keeps your Normal baseline intact across mode switches.</p>
+          </div>
+          <div class="card">
+            <h3>Top 6 RAM Hogs Inspector</h3>
+            <p>Uses <strong>Private MB</strong> estimates with mini RAM bars and real parent/host labels like <code>msedgewebview2 (SearchHost)</code> instead of inflated Working Set totals.</p>
+          </div>
+          <div class="card">
+            <h3>EcoQoS &amp; Helper Freeze</h3>
+            <p>Keep Discord or background tools open under EcoQoS CPU throttling, or suspend non-protected helpers and auto-resume on Normal Mode.</p>
+          </div>
+          <div class="card">
+            <h3>Standby Cache Purge</h3>
+            <p>Admin-mode <code>NtSetSystemInformation</code> standby list purge button plus automatic working-set trimming whenever RAM load hits 92%+.</p>
+          </div>
+          <div class="card">
+            <h3>Auto-Game Watcher (Opt-In)</h3>
+            <p>Watches listed game executables from the System Tray, switches cleanly to Balanced or Extreme Mode, and prompts to restore when you quit.</p>
+          </div>
+          <div class="card">
+            <h3>Zero-Animation Tray-First UI</h3>
+            <p>Clean left-sidebar layout with live ring gauges and a color-coded <code>Z</code> tray icon. Closing the window unloads the UI to keep idle footprint low.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="compare">
+        <h2 class="sec-title">Why Zashik Instead of Generic "Boosters"?</h2>
+        <p class="sec-sub">Honest engineering over fake "99% speed boost" buttons.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Typical Booster Tools</th>
+              <th>Zashik</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Closing open apps</strong></td>
+              <td>Often force-kills apps and drops unsaved work</td>
+              <td class="good">Graceful <code>WM_CLOSE</code> + skips unsaved prompts; restores windows &amp; browser tabs</td>
+            </tr>
+            <tr>
+              <td><strong>RAM numbers</strong></td>
+              <td>Inflated Working Set &amp; hyped claims</td>
+              <td class="good">Honest Private MB estimates + before/after receipt</td>
+            </tr>
+            <tr>
+              <td><strong>Windows safety</strong></td>
+              <td>Permanent registry edits or Defender tweaks</td>
+              <td class="good">Core OS/Defender locked; state reverted on exit or crash recovery</td>
+            </tr>
+            <tr>
+              <td><strong>Telemetry</strong></td>
+              <td>Often enabled silently by default</td>
+              <td class="good">Strictly opt-in with in-app JSON preview</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section" id="safety">
+        <h2 class="sec-title">Safety, Recovery &amp; Privacy</h2>
+        <p class="sec-sub">Full transparency—inspect the source code before you run it.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>100% Reversible Session Changes</h3>
+            <p>Core processes (<code>svchost</code>, <code>MsMpEng</code>, <code>dwm</code>, <code>lsass</code>, <code>Memory Compression</code>, <code>AMDRSServ</code>) stay locked. Power plan, transparency, Search Web UI settings, paused services, EcoQoS priority, and frozen helpers are stored in <code>original_state.json</code> and reverted on Normal Mode, exit, or crash recovery. Includes standalone <code>Emergency_Reset.bat</code> and global hotkey <code>Ctrl+Alt+End</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Strictly Opt-In Telemetry</h3>
+            <p>Disabled until you click <strong>Allow</strong> on the first-launch prompt. Inspect the exact sample JSON via <strong>Preview exact data</strong>. Never collects usernames, PC names, IP addresses, files, installed apps, or browser tabs. Read <a href="https://github.com/Zashikapp/Zashik/blob/main/PRIVACY.md">PRIVACY.md</a> and <a href="https://github.com/Zashikapp/Zashik/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <h2 class="sec-title">Frequently Asked Questions</h2>
+        <details>
+          <summary>Why does Windows SmartScreen show a warning on first launch?</summary>
+          <p>Zashik is distributed as an unsigned indie build. Verify the file hash against <code>SHA256SUMS.txt</code> on GitHub Releases, inspect the source code, or build locally using the .NET 8 SDK.</p>
+        </details>
+        <details>
+          <summary>Why doesn't Windows 11 idle RAM drop below ~2.0–2.5 GB?</summary>
+          <p>Windows 11 keeps Defender, the desktop compositor (<code>dwm</code>), and essential audio/network services running for stability. Zashik leaves core OS security intact—real gains come mainly from closing browser tabs, WebView2 helpers, and background apps.</p>
+        </details>
+        <details>
+          <summary>Which download should I choose: Standalone or Lite?</summary>
+          <p>Pick <strong>Standalone</strong> if you want one ready-to-run `.exe` without installing anything extra. Pick <strong>Lite</strong> if you already have the .NET 8 Desktop Runtime installed and want a smaller download.</p>
+        </details>
+        <details>
+          <summary>Do I need Administrator mode?</summary>
+          <p>Standard mode still handles session snapshots, RAM hogs, EcoQoS, transparency, and trimming. Click <strong>Run as Admin</strong> inside Zashik to unlock service pausing and Standby List Purge—restored apps still launch de-elevated.</p>
+        </details>
+      </section>
+
+      <section class="section">
+        <div class="cta-box">
+          <div>
+            <h2 class="sec-title" style="margin-bottom:4px;">Ready to test Zashik on your PC?</h2>
+            <p class="sec-sub" style="margin:0;">Free for noncommercial use under PolyForm Noncommercial 1.0.0. Windows 10/11 (x64).</p>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" id="dlStandaloneBottom" href="https://github.com/Zashikapp/Zashik/releases/latest">Download Latest Release</a>
+            <a class="btn" href="https://github.com/Zashikapp/Zashik/issues">Report an Issue</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Zashikapp &bull; PolyForm Noncommercial 1.0.0</span>
+      <span>
+        <a href="https://github.com/Zashikapp/Zashik">Source</a> &middot;
+        <a href="https://github.com/Zashikapp/Zashik/blob/main/PRIVACY.md">Privacy</a> &middot;
+        <a href="https://github.com/Zashikapp/Zashik/blob/main/SECURITY.md">Security</a> &middot;
+        <a href="https://github.com/Zashikapp/Zashik/issues">Issues</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var states = {
+        normal: {
+          tag: "NORMAL",
+          free: "3.9 GB",
+          used: "3.7 / 7.7 GB",
+          pct: "48%",
+          ramOffset: "65.34",
+          arcColor: "#1e9e73",
+          cpu: "4%",
+          eco: "Eco: 0",
+          hogsTitle: "Top RAM Hogs (Example)",
+          hogsNote: "PRIVATE MB",
+          rows:
+            "<div class='hog-row'><div class='hog-name'>brave (12)</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:94%'></div></div><div class='hog-mb'>~710 MB</div></div>" +
+            "<div class='hog-row'><div class='hog-name'>RadeonSoftware (AMD UI)</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:28%;background:#94a3b8'></div></div><div class='hog-mb'>~153 MB</div></div>" +
+            "<div class='hog-row'><div class='hog-name'>msedgewebview2 (SearchHost)</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:24%;background:#94a3b8'></div></div><div class='hog-mb'>~134 MB</div></div>"
+        },
+        balanced: {
+          tag: "BALANCED",
+          free: "5.1 GB",
+          used: "2.6 / 7.7 GB",
+          pct: "34%",
+          ramOffset: "82.94",
+          arcColor: "#326fd1",
+          cpu: "2%",
+          eco: "Eco: 4",
+          hogsTitle: "Active Session State (Example)",
+          hogsNote: "REVERSIBLE",
+          rows:
+            "<div class='hog-row'><div class='hog-name'>Normal baseline snapshot</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:100%'></div></div><div class='hog-mb'>SAVED</div></div>" +
+            "<div class='hog-row'><div class='hog-name'>Tier 1 services (Admin)</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:75%'></div></div><div class='hog-mb'>PAUSED</div></div>" +
+            "<div class='hog-row'><div class='hog-name'>Background apps</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:65%;background:#0d9488'></div></div><div class='hog-mb'>ECOQOS</div></div>"
+        },
+        extreme: {
+          tag: "EXTREME",
+          free: "5.4 GB",
+          used: "2.3 / 7.7 GB",
+          pct: "30%",
+          ramOffset: "87.96",
+          arcColor: "#ce4242",
+          cpu: "1%",
+          eco: "Eco: 5",
+          hogsTitle: "Extreme Mode State (Example)",
+          hogsNote: "MAX TRIM",
+          rows:
+            "<div class='hog-row'><div class='hog-name'>SearchHost WebView2</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:95%'></div></div><div class='hog-mb'>CLEARED</div></div>" +
+            "<div class='hog-row'><div class='hog-name'>1ms timer &bull; Transparency off</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:85%'></div></div><div class='hog-mb'>ACTIVE</div></div>" +
+            "<div class='hog-row'><div class='hog-name'>Standby list purge (Admin)</div><div class='hog-bar-bg'><div class='hog-bar-fill' style='width:100%'></div></div><div class='hog-mb'>0x0</div></div>"
+        }
+      };
+
+      var btns = document.querySelectorAll("[data-pick]");
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mode = btn.getAttribute("data-pick");
+          var s = states[mode];
+          if (!s) return;
+          document.body.setAttribute("data-mode", mode);
+          btns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.getElementById("modeTag").textContent = s.tag;
+          document.getElementById("demoFree").textContent = s.free;
+          document.getElementById("demoUsed").textContent = s.used;
+          document.getElementById("ramPctTxt").textContent = s.pct;
+          var arc = document.getElementById("ramArc");
+          arc.setAttribute("stroke-dashoffset", s.ramOffset);
+          arc.setAttribute("stroke", s.arcColor);
+          document.getElementById("demoCpu").textContent = s.cpu;
+          document.getElementById("demoEco").textContent = s.eco;
+          document.getElementById("hogsTitle").textContent = s.hogsTitle;
+          document.getElementById("hogsNote").textContent = s.hogsNote;
+          document.getElementById("demoRows").innerHTML = s.rows;
+        });
+      });
+
+      fetch("https://api.github.com/repos/Zashikapp/Zashik/releases/latest")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rel) {
+          if (!rel || !rel.assets) return;
+          document.getElementById("headerVer").textContent = rel.tag_name;
+          document.getElementById("verPill").textContent = "WINDOWS 10 / 11 (x64) \u2022 " + rel.tag_name;
+          var totalDl = 0;
+          rel.assets.forEach(function (a) {
+            totalDl += (a.download_count || 0);
+            if (a.name.indexOf("standalone") !== -1) {
+              document.getElementById("dlStandalone").href = a.browser_download_url;
+              document.getElementById("dlStandaloneBottom").href = a.browser_download_url;
+            } else if (a.name.indexOf("lite") !== -1) {
+              document.getElementById("dlLite").href = a.browser_download_url;
+            } else if (a.name === "SHA256SUMS.txt") {
+              document.getElementById("shaLink").href = a.browser_download_url;
+            }
+          });
+          var dlText = totalDl > 0 ? " \u2022 " + totalDl.toLocaleString() + " downloads" : "";
+          document.getElementById("releaseMeta").innerHTML =
+            "Free noncommercial build" + dlText + " &bull; <a href='" +
+            document.getElementById("shaLink").href +
+            "'>Verify SHA256SUMS.txt</a> &bull; <a href='https://github.com/Zashikapp/Zashik'>View Source</a>";
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
